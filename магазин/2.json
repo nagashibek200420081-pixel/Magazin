@@ -1,0 +1,8 @@
+{
+    "scripts": {
+  "start": "node server.js",
+  "dev": "nodemon server.js",
+  "migrate": "psql -U store_admin -d clothing_store -f migrations/001_initial.sql",
+  "seed": "psql -U store_admin -d clothing_store -f seeds/initial_data.sql"
+    }
+}

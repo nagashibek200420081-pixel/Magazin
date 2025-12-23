@@ -1,0 +1,3556 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Киім саудасы басқару жүйесі</title>
+    <style>
+        /* БАРЛЫҚ CSS СТИЛЬДЕР - қажет бөліктерін ғана сақтадым */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --success: #00b09b;
+            --danger: #ff416c;
+            --warning: #ffb347;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 90vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary);
+        }
+        
+        .header h1 {
+            color: var(--dark);
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #6c757d;
+            font-size: 0.95em;
+        }
+        
+        .sync-status {
+            display: inline-block;
+            font-size: 0.8em;
+            padding: 5px 10px;
+            border-radius: 15px;
+            background: #d4edda;
+            color: #155724;
+            margin-top: 10px;
+        }
+        
+        .main-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        @media (min-width: 768px) {
+            .main-stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .main-stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .main-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .main-stat-card h3 {
+            color: var(--dark);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+        
+        .main-stat-card p {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-1 { border-top: 5px solid #6a11cb; }
+        .stat-2 { border-top: 5px solid #ff416c; }
+        .stat-3 { border-top: 5px solid #ffb347; }
+        .stat-4 { border-top: 5px solid #00b09b; }
+        
+        .tabs {
+            display: flex;
+            background: var(--light);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--dark);
+            margin: 2px;
+        }
+        
+        .tab.active {
+            background: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .section h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select, button, .file-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .file-input {
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #96c93d 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #ff4b2b 100%);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #ffcc33 100%);
+        }
+        
+        .product-dropdown {
+            position: relative;
+        }
+        
+        .dropdown-toggle {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            z-index: 1000;
+            display: none;
+            margin-top: 5px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .dropdown-item {
+            padding: 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f1f1;
+            transition: all 0.2s;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .dropdown-item .size-list {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .size-badge {
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+        
+        .size-badge.in-stock {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .size-badge.out-of-stock {
+            background: #f8d7da;
+            color: #721c24;
+            opacity: 0.5;
+        }
+        
+        .dropdown-empty {
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+        }
+        
+        .quick-sales-container {
+            margin-top: 25px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .quick-sales-title {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .number-button {
+            padding: 20px 15px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+            font-weight: bold;
+        }
+        
+        .number-button:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .number-button.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .number-button.out-of-stock {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8f9fa;
+        }
+        
+        .number-button.out-of-stock:hover {
+            transform: none;
+            border-color: #ddd;
+            box-shadow: none;
+        }
+        
+        .number-text {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .number-info {
+            font-size: 0.75em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .number-price {
+            font-size: 0.7em;
+            color: #6c757d;
+        }
+        
+        .size-back-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .size-back-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .size-back-button {
+            padding: 20px 15px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+        }
+        
+        .size-back-button:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .size-back-button.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .size-back-button.out-of-stock {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8f9fa;
+        }
+        
+        .size-back-button.out-of-stock:hover {
+            transform: none;
+            border-color: #ddd;
+            box-shadow: none;
+        }
+        
+        .size-back-text {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .size-back-info {
+            font-size: 0.85em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .size-back-price {
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        
+        .selected-product-display {
+            background: linear-gradient(135deg, #e9f7fe 0%, #f0f9ff 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border-left: 5px solid var(--primary);
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .selected-product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .selected-product-title {
+            font-size: 1.3em;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .selected-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .selected-info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .selected-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .info-item {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+        
+        .info-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+        
+        .info-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .sale-form-container {
+            margin-top: 25px;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .sale-form-title {
+            font-size: 1.2em;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calculation-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .calculation-result {
+            margin-top: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+        
+        .product-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .product-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        
+        .product-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: var(--dark);
+        }
+        
+        .product-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            font-size: 0.95em;
+        }
+        
+        @media (max-width: 768px) {
+            .product-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .detail-label {
+            color: #6c757d;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .profit-positive {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .profit-negative {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #adb5bd;
+        }
+        
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 5px;
+        }
+        
+        .mobile-menu {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        .menu-item {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.8em;
+        }
+        
+        .menu-item.active {
+            color: var(--primary);
+        }
+        
+        .menu-icon {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+        
+        .login-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+        
+        .login-error {
+            color: var(--danger);
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .history-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .history-filters {
+                flex-wrap: nowrap;
+            }
+        }
+        
+        .filter-btn {
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .filter-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .period-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        @media (min-width: 768px) {
+            .period-stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .period-stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-top: 5px solid var(--primary);
+        }
+        
+        .period-stat-card h4 {
+            color: var(--dark);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+        
+        .period-stat-card p {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .sales-history {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .sale-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+            position: relative;
+        }
+        
+        .sale-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .sale-date {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        
+        .sale-quantity {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .remove-btn {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .remove-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.3);
+        }
+        
+        .no-products-msg {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+        }
+        
+        .size-selection-container {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .size-option {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .size-option:hover {
+            border-color: var(--primary);
+            background: #f0f0ff;
+        }
+        
+        .size-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .sales-mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .mode-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .sale-delete-btn {
+            background: #ff416c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: all 0.2s;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        
+        .one-size-option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        
+        .one-size-option:hover {
+            border-color: var(--primary);
+            background: #f0f0ff;
+        }
+        
+        .one-size-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-width: 300px;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, var(--success) 0%, #28a745 100%);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc3545 100%);
+        }
+        
+        .notification.warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #ffc107 100%);
+        }
+        
+        .notification.info {
+            background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%);
+        }
+        
+        .profile-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .profile-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .modal-title {
+            font-size: 1.5em;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            color: #6c757d;
+            cursor: pointer;
+            width: auto;
+            padding: 0;
+        }
+        
+        .user-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: white;
+        }
+        
+        .user-details {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .user-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .user-detail-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .user-detail-value {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .registration-form {
+            display: none;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .registration-toggle {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        
+        .registration-toggle a {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="loginScreen" class="container login-container">
+        <div class="login-box">
+            <h2><span class="emoji">🔒</span> Жүйеге кіру</h2>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label for="username"><span class="emoji">👤</span> Логин</label>
+                    <input type="text" id="username" placeholder="Логин енгізіңіз">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><span class="emoji">🔑</span> Құпия сөз</label>
+                    <input type="password" id="password" placeholder="Құпия сөзді енгізіңіз">
+                </div>
+                
+                <button onclick="login()" class="btn-success">
+                    <span class="emoji">🚪</span> Кіру
+                </button>
+                
+                <div id="loginError" class="login-error">
+                    <span class="emoji">❌</span> Қате логин немесе құпия сөз!
+                </div>
+                
+                <div class="registration-toggle">
+                    Тіркелгіңіз жоқ па? <a onclick="showRegistration()">Тіркелу</a>
+                </div>
+            </div>
+            
+            <div id="registrationForm" class="registration-form">
+                <div class="form-group">
+                    <label for="regUsername"><span class="emoji">👤</span> Логин</label>
+                    <input type="text" id="regUsername" placeholder="Логин құрыңыз">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regName"><span class="emoji">👤</span> Аты-жөні</label>
+                    <input type="text" id="regName" placeholder="Атыңызды енгізіңіз">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regPassword"><span class="emoji">🔑</span> Құпия сөз</label>
+                    <input type="password" id="regPassword" placeholder="Құпия сөз (кемінде 6 таңба)">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regConfirmPassword"><span class="emoji">🔑</span> Құпия сөзді қайталау</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Құпия сөзді қайта енгізіңіз">
+                </div>
+                
+                <div class="form-group">
+                    <label><span class="emoji">🏪</span> Дүкен атауы</label>
+                    <input type="text" id="regStoreName" placeholder="Сіздің дүкеніңіздің атауы">
+                </div>
+                
+                <button onclick="register()" class="btn-success">
+                    <span class="emoji">✅</span> Тіркелу
+                </button>
+                
+                <div id="registrationError" class="login-error">
+                    <span class="emoji">❌</span> Қателік орын алды!
+                </div>
+                
+                <div class="registration-toggle">
+                    Тіркелгіңіз бар ма? <a onclick="showLogin()">Кіру</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="mainApp" class="container" style="display: none;">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div>
+                    <h1><span class="emoji">👕</span> <span id="storeName">Киім дүкені</span></h1>
+                    <p id="currentDate"></p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div id="userInfo" style="cursor: pointer;" onclick="showProfile()">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;" id="userAvatar">
+                                U
+                            </div>
+                            <div>
+                                <div style="font-weight: bold;" id="userName">Қолданушы</div>
+                                <div style="font-size: 0.8em; color: #6c757d;" id="userLogin">Логин</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="syncStatus" class="sync-status">
+                <i class="fas fa-check-circle"></i> Жалпы дерекқор
+            </div>
+        </div>
+        
+        <div class="main-stats">
+            <div class="main-stat-card stat-1">
+                <h3><span class="emoji">📦</span> Қалған киімдер</h3>
+                <p id="remainingProducts">0</p>
+            </div>
+            <div class="main-stat-card stat-2">
+                <h3><span class="emoji">🛍️</span> Өткен киімдер</h3>
+                <p id="totalSold">0</p>
+            </div>
+            <div class="main-stat-card stat-3">
+                <h3><span class="emoji">💸</span> Кеткен баға</h3>
+                <p id="totalCost">0 UZS</p>
+            </div>
+            <div class="main-stat-card stat-4">
+                <h3><span class="emoji">💰</span> Пайда</h3>
+                <p id="totalProfit">0 UZS</p>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('add')">
+                <span class="emoji">➕</span> Киім қосу
+            </div>
+            <div class="tab" onclick="switchTab('list')">
+                <span class="emoji">📋</span> Киім тізімі
+            </div>
+            <div class="tab" onclick="switchTab('sales')">
+                <span class="emoji">🛒</span> Сатылым
+            </div>
+            <div class="tab" onclick="switchTab('history')">
+                <span class="emoji">📊</span> Тарих
+            </div>
+            <div class="tab" onclick="logout()">
+                <span class="emoji">🚪</span> Шығу
+            </div>
+        </div>
+        
+        <!-- 1. КИІМ ҚОСУ БӨЛІМІ -->
+        <div id="tab-add" class="tab-content active">
+            <div class="section">
+                <h2><span class="emoji">👕</span> Жаңа киім қосу</h2>
+                
+                <div class="form-group">
+                    <label for="clothingName"><span class="emoji">🏷️</span> Киім атауы</label>
+                    <input type="text" id="clothingName">
+                </div>
+                
+                <div class="form-group">
+                    <label><span class="emoji">🔢</span> Киім түрін таңдаңыз:</label>
+                    <div class="sales-mode-selector">
+                        <button class="mode-btn active" onclick="setClothingType('regular')">
+                            <span class="emoji">👕</span> Әріпті киім
+                        </button>
+                        <button class="mode-btn" onclick="setClothingType('numbered')">
+                            <span class="emoji">🔢</span> Сандық киім
+                        </button>
+                        <button class="mode-btn" onclick="setClothingType('nosize')">
+                            <span class="emoji">🎩</span> размер жок
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Кәдімгі киім үшін -->
+                <div id="regularClothingForm">
+                    <div class="size-selection-container">
+                        <label><span class="emoji">📏</span> Размер таңдаңыз:</label>
+                        <div class="size-options" id="sizeOptions">
+                            <div class="size-option" data-size="S">S</div>
+                            <div class="size-option" data-size="M">M</div>
+                            <div class="size-option" data-size="L">L</div>
+                            <div class="size-option" data-size="XL">XL</div>
+                            <div class="size-option" data-size="XXL">XXL</div>
+                            <div class="size-option" data-size="XXXL">XXXL</div>
+                            <div class="size-option" data-size="XXXXL">XXXXL</div>
+                            <div class="size-option" data-size="XXXXXL">XXXXXL</div>
+                        </div>
+                        <div id="selectedSizes" style="margin-top: 15px; font-weight: bold; color: var(--primary);">
+                            Таңдалған размерлар: Барлығы
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="arrivalQuantity"><span class="emoji">📦</span> Қанша әкелдік? (барлық размерға)</label>
+                        <input type="number" id="arrivalQuantity" min="1" value="1">
+                    </div>
+                </div>
+                
+                <!-- Сандық киім үшін -->
+                <div id="numberedClothingForm" style="display: none;">
+                    <div class="form-group">
+                        <label for="startNumber"><span class="emoji">🔢</span> Бастау нөмірі</label>
+                        <input type="number" id="startNumber" placeholder="Бастапқы нөмір (1)" min="1" value="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endNumber"><span class="emoji">🔢</span> Соңғы нөмір</label>
+                        <input type="number" id="endNumber" placeholder="Соңғы нөмір (10)" min="1" value="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="numberedQuantity"><span class="emoji">📦</span> Қанша әкелдік? (әр нөмірге)</label>
+                        <input type="number" id="numberedQuantity" placeholder="Әр нөмірге саны" min="1" value="1">
+                    </div>
+                </div>
+                
+                <!-- Бір түрлі киім үшін -->
+                <div id="nosizeClothingForm" style="display: none;">
+                    <div class="form-group">
+                        <div class="one-size-option" onclick="selectOneSize()">
+                            <span class="emoji">🎩</span> размер жок
+                        </div>
+                        <div style="margin-top: 10px; color: #6c757d; font-size: 0.9em;">
+                            Бұл киімнің размеры жоқ
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nosizeQuantity"><span class="emoji">📦</span> Қанша әкелдік?</label>
+                        <input type="number" id="nosizeQuantity" placeholder="Жалпы саны" min="1" value="1">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="arrivalPrice"><span class="emoji">💵</span> Қаншаға әкелдік? (бір дана)</label>
+                    <input type="number" id="arrivalPrice" placeholder="UZS" min="0">
+                </div>
+                
+                <button onclick="addClothing()" class="btn-success">
+                    <span class="emoji">💾</span> Киімді сақтау
+                </button>
+            </div>
+        </div>
+        
+        <!-- 2. КИІМ ТІЗІМІ -->
+        <div id="tab-list" class="tab-content">
+            <div class="section">
+                <h2><span class="emoji">📋</span> Киімдер тізімі</h2>
+                
+                <div class="product-list" id="productsList">
+                    <!-- Киімдер тізімі осында пайда болады -->
+                </div>
+                
+                <div id="emptyProducts" class="empty-state">
+                    <div class="empty-icon emoji">📦</div>
+                    <h3>Киімдер жоқ</h3>
+                    <p>Бірінші бөлімнен киім қосыңыз</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 3. САТЫЛЫМ БӨЛІМІ -->
+        <div id="tab-sales" class="tab-content">
+            <div class="section">
+                <h2><span class="emoji">🛒</span> Сатылым жасау</h2>
+                
+                <div class="sales-mode-selector">
+                    <button class="mode-btn active" onclick="setSalesMode('regular')">
+                        <span class="emoji">👕</span> Әріпті киім
+                    </button>
+                    <button class="mode-btn" onclick="setSalesMode('numbered')">
+                        <span class="emoji">🔢</span> Сандық киім
+                    </button>
+                    <button class="mode-btn" onclick="setSalesMode('nosize')">
+                        <span class="emoji">🎩</span> размер жок
+                    </button>
+                </div>
+                
+                <!-- Кәдімгі сатылым -->
+                <div id="regularSalesMode">
+                    <div class="form-group">
+                        <label><span class="emoji">👕</span> Тауар таңдаңыз</label>
+                        <div class="product-dropdown">
+                            <div class="dropdown-toggle" onclick="toggleDropdown()">
+                                <span id="selectedProductText">Тауар таңдаңыз...</span>
+                                <span class="emoji">▼</span>
+                            </div>
+                            <div id="productDropdownMenu" class="dropdown-menu">
+                                <!-- Тауарлар тізімі осында пайда болады -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="sizeBackContainer" class="size-back-container">
+                        <h4><span class="emoji">📏</span> Размер таңдаңыз:</h4>
+                        <p style="color: #6c757d; margin-bottom: 15px; font-size: 0.9em;">Таңдалған тауардың барлық размерлары төменде көрсетілген</p>
+                        
+                        <div id="sizeBackGrid" class="size-back-grid">
+                            <!-- Размер батырмалары осында пайда болады -->
+                        </div>
+                        
+                        <div id="noProductsMessage" class="no-products-msg" style="display: none;">
+                            <div style="font-size: 3em; margin-bottom: 15px;">📦</div>
+                            <h4>Бұл тауардан қалған жоқ!</h4>
+                            <p style="font-size: 0.9em; opacity: 0.8;">Басқа тауар таңдаңыз</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Сандық сатылым -->
+                <div id="numberedSalesMode" style="display: none;">
+                    <div class="form-group">
+                        <label><span class="emoji">🔢</span> Сандық киім таңдаңыз</label>
+                        <div class="product-dropdown">
+                            <div class="dropdown-toggle" onclick="toggleNumberedDropdown()">
+                                <span id="selectedNumberedProductText">Сандық киім таңдаңыз...</span>
+                                <span class="emoji">▼</span>
+                            </div>
+                            <div id="numberedProductDropdownMenu" class="dropdown-menu">
+                                <!-- Сандық киімдер тізімі осында пайда болады -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="quickSalesContainer" class="quick-sales-container">
+                        <h4><span class="emoji">🔢</span> Санды таңдаңыз:</h4>
+                        <p style="color: #6c757d; margin-bottom: 15px; font-size: 0.9em;">Таңдалған киімнің барлық нөмірлері төменде көрсетілген</p>
+                        
+                        <div id="numberGrid" class="number-grid">
+                            <!-- Сандық түймелер осында пайда болады -->
+                        </div>
+                        
+                        <div id="noNumberedProductsMessage" class="no-products-msg" style="display: none;">
+                            <div style="font-size: 3em; margin-bottom: 15px;">📦</div>
+                            <h4>Бұл киімнен қалған жоқ!</h4>
+                            <p style="font-size: 0.9em; opacity: 0.8;">Басқа киім таңдаңыз</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Бір түрлі киім сатылымы -->
+                <div id="nosizeSalesMode" style="display: none;">
+                    <div class="form-group">
+                        <label><span class="emoji">🎩</span>размер жок</label>
+                        <div class="product-dropdown">
+                            <div class="dropdown-toggle" onclick="toggleNosizeDropdown()">
+                                <span id="selectedNosizeProductText">размер жок</span>
+                                <span class="emoji">▼</span>
+                            </div>
+                            <div id="nosizeProductDropdownMenu" class="dropdown-menu">
+                                <!-- Бір түрлі киімдер тізімі осында пайда болады -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="nosizeProductsContainer" class="quick-sales-container" style="display: none;">
+                        <h4><span class="emoji">🎩</span>размер жок</h4>
+                        <p style="color: #6c757d; margin-bottom: 15px; font-size: 0.9em;">Таңдалған киімнің ақпараты</p>
+                        
+                        <div id="nosizeGrid" class="number-grid">
+                            <!-- Бір түрлі киім осында пайда болады -->
+                        </div>
+                        
+                        <div id="noNosizeProductsMessage" class="no-products-msg" style="display: none;">
+                            <div style="font-size: 3em; margin-bottom: 15px;">📦</div>
+                            <h4>Бұл киімнен қалған жоқ!</h4>
+                            <p style="font-size: 0.9em; opacity: 0.8;">Басқа киім таңдаңыз</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="selectedProductDisplay" class="selected-product-display">
+                    <div class="selected-product-header">
+                        <div class="selected-product-title"><span class="emoji">✅</span> Таңдалған тауар:</div>
+                        <div style="font-size: 1.1em; font-weight: bold; color: var(--primary);" id="selectedProductSummary">-</div>
+                    </div>
+                    
+                    <div class="selected-info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Нөмір/Размер</div>
+                            <div class="info-value" id="selectedSizeValue">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Қалған саны</div>
+                            <div class="info-value" id="selectedQuantity">- дана</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Түсім бағасы</div>
+                            <div class="info-value" id="selectedCostPrice">- UZS</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Әкелінді</div>
+                            <div class="info-value" id="selectedArrival">- дана</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Өткен</div>
+                            <div class="info-value" id="selectedSold">- дана</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Пайдасы</div>
+                            <div class="info-value" id="selectedProfit">- UZS</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="saleFormContainer" class="sale-form-container">
+                    <div class="sale-form-title"><span class="emoji">💰</span> Сатылым мәліметтері:</div>
+                    
+                    <div class="form-group">
+                        <label for="saleQuantity"><span class="emoji">🔢</span> Қанша саттық?</label>
+                        <input type="number" id="saleQuantity" placeholder="Саны" min="1" value="1" oninput="updateSaleCalculation()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="salePrice"><span class="emoji">💰</span> Қаншаға саттық? (1 дана)</label>
+                        <input type="number" id="salePrice" placeholder="UZS" min="0" oninput="updateSaleCalculation()">
+                    </div>
+                    
+                    <div class="calculation-container">
+                        <h4><span class="emoji">🧮</span> Есептеу:</h4>
+                        <div id="calculationResult" class="calculation-result">
+                            Саны мен бағасын енгізіңіз
+                        </div>
+                    </div>
+                    
+                    <button onclick="makeSale()" class="btn-success" style="margin-top: 20px;">
+                        <span class="emoji">✅</span> Сатылымды тіркеу
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 4. ТАРИХ БӨЛІМІ -->
+        <div id="tab-history" class="tab-content">
+            <div class="section">
+                <h2><span class="emoji">📊</span> Өткен киімдер тарихы</h2>
+                
+                <div style="background: linear-gradient(135deg, #e9f7fe 0%, #f0f9ff 100%); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 2px solid #b8daff; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="emoji" style="font-size: 2em;">🔄</span>
+                        <div>
+                            <h3 style="color: var(--primary); margin-bottom: 10px;">Автоматты уақыт ауысуы</h3>
+                            <div style="color: #6c757d; font-size: 0.95em; line-height: 1.5;">
+                                әр күн сайын: <strong>Бүгін → Апта</strong><br>
+                                7 күннен кейін: <strong>Апта → Ай</strong><br>
+                                30 күннен кейін: <strong>Ай → Барлық тарих</strong><br>
+                                <span style="color: #28a745; font-weight: bold;">Деректер шексіз сақталады!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="history-filters">
+                    <button class="filter-btn active" onclick="showHistory('today')">
+                        <span class="emoji">🌞</span> Бүгін
+                    </button>
+                    <button class="filter-btn" onclick="showHistory('week')">
+                        <span class="emoji">📆</span> Апта (7 күн)
+                    </button>
+                    <button class="filter-btn" onclick="showHistory('month')">
+                        <span class="emoji">🗓️</span> Ай (30 күн)
+                    </button>
+                    <button class="filter-btn" onclick="showHistory('all')">
+                        <span class="emoji">📋</span> Барлық тарих
+                    </button>
+                </div>
+                
+                <div class="period-stats">
+                    <div class="period-stat-card">
+                        <h4><span class="emoji">🛍️</span> Өткен киім</h4>
+                        <p id="periodSold">0</p>
+                    </div>
+                    <div class="period-stat-card">
+                        <h4><span class="emoji">💰</span> Кіріс</h4>
+                        <p id="periodRevenue">0 UZS</p>
+                    </div>
+                    <div class="period-stat-card">
+                        <h4><span class="emoji">💸</span> Шығын</h4>
+                        <p id="periodCost">0 UZS</p>
+                    </div>
+                    <div class="period-stat-card">
+                        <h4><span class="emoji">💵</span> Пайда</h4>
+                        <p id="periodProfit">0 UZS</p>
+                    </div>
+                </div>
+                
+                <h3 style="margin: 20px 0 15px 0;"><span class="emoji">📝</span> Сатылымдар тізімі:</h3>
+                
+                <div class="sales-history" id="salesHistory"></div>
+                
+                <div id="emptySales" class="empty-state">
+                    <div class="empty-icon emoji">📈</div>
+                    <h3>Сатылымдар жоқ</h3>
+                    <p>Бұл кезеңде сатылым жасалмаған</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-menu">
+            <div class="menu-item active" onclick="switchTab('add')">
+                <div class="menu-icon emoji">➕</div>
+                Қосу
+            </div>
+            <div class="menu-item" onclick="switchTab('list')">
+                <div class="menu-icon emoji">📋</div>
+                Тізім
+            </div>
+            <div class="menu-item" onclick="switchTab('sales')">
+                <div class="menu-icon emoji">🛒</div>
+                Сатылым
+            </div>
+            <div class="menu-item" onclick="switchTab('history')">
+                <div class="menu-icon emoji">📊</div>
+                Тарих
+            </div>
+        </div>
+    </div>
+    
+    <!-- ПРОФИЛЬ МОДАЛЫ -->
+    <div id="profileModal" class="profile-modal">
+        <div class="profile-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span class="emoji">👤</span> Профиль
+                </div>
+                <button class="close-modal" onclick="closeProfileModal()">×</button>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar" id="profileAvatar">
+                    U
+                </div>
+                <h3 id="profileName">Қолданушы</h3>
+                <div id="profileLogin" style="color: #6c757d;">Логин</div>
+                <div id="profileStore" style="color: var(--primary); font-weight: bold; margin-top: 5px;">Киім дүкені</div>
+            </div>
+            
+            <div class="user-details">
+                <div class="user-detail">
+                    <span class="user-detail-label">Тіркелген күні:</span>
+                    <span class="user-detail-value" id="profileRegDate">01.01.2024</span>
+                </div>
+                <div class="user-detail">
+                    <span class="user-detail-label">Жалпы киімдер:</span>
+                    <span class="user-detail-value" id="profileTotalProducts">0</span>
+                </div>
+                <div class="user-detail">
+                    <span class="user-detail-label">Жалпы сатылымдар:</span>
+                    <span class="user-detail-value" id="profileTotalSales">0</span>
+                </div>
+                <div class="user-detail">
+                    <span class="user-detail-label">Жалпы пайда:</span>
+                    <span class="user-detail-value" id="profileTotalProfit">0 UZS</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: center;">
+                <button onclick="logout()" class="btn-danger" style="flex: 1;">
+                    <span class="emoji">🚪</span> Шығу
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- БИЛДІРУ ТЕРЕЗЕСІ -->
+    <div id="notification" class="notification" style="display: none;"></div>
+
+    <script>
+        // API базалық URL
+const API_BASE_URL = 'http://localhost:3000/api';
+let currentToken = null;
+
+// 1. Кіру функциясын жаңарту
+async function login() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!username || !password) {
+        showLoginError('Логин мен құпия сөзді толтырыңыз!');
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            currentToken = data.token;
+            currentUser = data.user;
+            
+            // Токенді localStorage-та сақтау
+            localStorage.setItem('authToken', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            
+            // Деректерді жүктеу
+            await loadInitialData();
+            showNotification(`Қош келдіңіз, ${currentUser.name}!`, 'success');
+        } else {
+            showLoginError(data.error || 'Кіру қатесі');
+        }
+    } catch (error) {
+        showLoginError('Серверге қосылу қатесі');
+    }
+}
+
+// 2. Тіркелу функциясын жаңарту
+async function register() {
+    const username = document.getElementById('regUsername').value.trim();
+    const name = document.getElementById('regName').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+    const storeName = document.getElementById('regStoreName').value.trim();
+
+    // Валидация...
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, name, password, storeName })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            currentToken = data.token;
+            currentUser = data.user;
+            
+            localStorage.setItem('authToken', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            
+            await loadInitialData();
+            showNotification(`Тіркелу сәтті! Қош келдіңіз, ${name}!`, 'success');
+            
+            // Өрістерді тазарту
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regName').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+            document.getElementById('regStoreName').value = '';
+            
+            showLogin();
+        } else {
+            showRegistrationError(data.error || 'Тіркелу қатесі');
+        }
+    } catch (error) {
+        showRegistrationError('Серверге қосылу қатесі');
+    }
+}
+
+// 3. API сұрау функциясы
+async function apiRequest(endpoint, options = {}) {
+    const token = currentToken || localStorage.getItem('authToken');
+    
+    const headers = {
+        'Content-Type': 'application/json',
+        ...options.headers
+    };
+    
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            ...options,
+            headers
+        });
+        
+        if (response.status === 401) {
+            // Токен жарамсыз болса, кіру бетіне қайтару
+            logout();
+            return null;
+        }
+        
+        return await response.json();
+    } catch (error) {
+        console.error('API сұрау қатесі:', error);
+        return null;
+    }
+}
+
+// 4. Деректерді жүктеу
+async function loadInitialData() {
+    try {
+        // Профильді жүктеу
+        const profileData = await apiRequest('/profile');
+        if (profileData) {
+            currentUser = profileData.user;
+            updateUserInfo();
+        }
+        
+        // Статистиканы жүктеу
+        const statsData = await apiRequest('/stats');
+        if (statsData) {
+            updateStats(statsData);
+        }
+        
+        // Киімдер тізімін жүктеу
+        const productsData = await apiRequest('/products');
+        if (productsData) {
+            products = productsData.products;
+            renderProducts();
+            updateProductDropdowns();
+        }
+        
+        // Сатылым тарихын жүктеу
+        const salesData = await apiRequest('/sales?period=today');
+        if (salesData) {
+            dailySales.today = salesData.sales;
+            showHistory('today');
+        }
+        
+    } catch (error) {
+        console.error('Деректерді жүктеу қатесі:', error);
+    }
+}
+
+// 5. Киім қосу функциясын жаңарту
+async function addClothing() {
+    // ... басқа код ...
+    
+    try {
+        const response = await apiRequest('/products', {
+            method: 'POST',
+            body: JSON.stringify(productData)
+        });
+        
+        if (response) {
+            // Табысты хабарлау және жаңарту
+            showNotification('Киім сәтті қосылды!', 'success');
+            await loadInitialData();
+        }
+    } catch (error) {
+        showNotification('Қосу қатесі', 'error');
+    }
+}
+
+// 6. Сатылым жасау функциясын жаңарту
+async function makeSale() {
+    // ... басқа код ...
+    
+    try {
+        const response = await apiRequest('/sales', {
+            method: 'POST',
+            body: JSON.stringify({
+                productId: selectedProduct.id,
+                quantity: quantity,
+                salePrice: sellingPrice
+            })
+        });
+        
+        if (response) {
+            showNotification('Сатылым сәтті тіркелді!', 'success');
+            await loadInitialData();
+            resetSaleForm();
+        }
+    } catch (error) {
+        showNotification('Сатылым қатесі', 'error');
+    }
+}
+
+// 7. Auto-login при загрузке страницы
+window.addEventListener('load', async () => {
+    const savedToken = localStorage.getItem('authToken');
+    const savedUser = localStorage.getItem('user');
+    
+    if (savedToken && savedUser) {
+        try {
+            currentToken = savedToken;
+            currentUser = JSON.parse(savedUser);
+            
+            // Проверить валидность токена
+            const profileData = await apiRequest('/profile');
+            
+            if (profileData) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                await loadInitialData();
+            } else {
+                // Если токен невалидный, очистить localStorage
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('user');
+            }
+        } catch (error) {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('user');
+        }
+    }
+});
+        // ==================== ГЛОБАЛДЫ АЙНЫМАЛЫЛАР ====================
+        let products = [];
+        let dailySales = {
+            today: [],
+            week: [],
+            month: []
+        };
+        let allTimeSales = [];
+        let lastProcessedDate = null;
+        let currentHistoryPeriod = 'today';
+        let selectedProduct = null;
+        let selectedSize = null;
+        let selectedSizes = [];
+        let currentClothingType = 'regular';
+        let currentSalesMode = 'regular';
+        let oneSizeSelected = false;
+        let currentUser = null;
+        let users = [];
+        
+        // ==================== ҚОЛДАНУШЫЛАРДЫ БАСҚАРУ ====================
+        function loadUsers() {
+            try {
+                const savedUsers = localStorage.getItem('store_users');
+                if (savedUsers) {
+                    users = JSON.parse(savedUsers);
+                }
+                
+                if (users.length === 0) {
+                    users.push({
+                        id: 1,
+                        username: 'admin',
+                        name: 'Әкімші',
+                        password: 'admin123',
+                        storeName: 'Киім дүкені',
+                        registeredDate: new Date().toISOString(),
+                        avatarLetter: 'Ә'
+                    });
+                    saveUsers();
+                }
+            } catch (error) {
+                users = [];
+            }
+        }
+        
+        function saveUsers() {
+            try {
+                localStorage.setItem('store_users', JSON.stringify(users));
+            } catch (error) {
+                console.error('Қолданушыларды сақтау кезінде қате:', error);
+            }
+        }
+        
+        function loadUserData() {
+            try {
+                if (!currentUser) return;
+                
+                const userKey = `store_data_${currentUser.id}`;
+                const savedData = localStorage.getItem(userKey);
+                
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    products = data.products || [];
+                    dailySales = data.dailySales || { today: [], week: [], month: [] };
+                    allTimeSales = data.allTimeSales || [];
+                    lastProcessedDate = data.lastProcessedDate || null;
+                } else {
+                    products = [];
+                    dailySales = { today: [], week: [], month: [] };
+                    allTimeSales = [];
+                    lastProcessedDate = null;
+                }
+                
+                checkDayChange();
+            } catch (error) {
+                products = [];
+                dailySales = { today: [], week: [], month: [] };
+                allTimeSales = [];
+                lastProcessedDate = null;
+            }
+        }
+        
+        function saveUserData() {
+            try {
+                if (!currentUser) return;
+                
+                const userKey = `store_data_${currentUser.id}`;
+                const data = {
+                    products: products,
+                    dailySales: dailySales,
+                    allTimeSales: allTimeSales,
+                    lastProcessedDate: lastProcessedDate
+                };
+                
+                localStorage.setItem(userKey, JSON.stringify(data));
+                
+                updateSyncStatus('Сақталды', 'success');
+            } catch (error) {
+                updateSyncStatus('Қате', 'error');
+            }
+        }
+        
+        // ==================== АВТОМАТТЫ КҮН ӨЗГЕРУІ ====================
+        function checkDayChange() {
+            const today = new Date();
+            const todayStr = today.toDateString();
+            
+            if (!lastProcessedDate) {
+                lastProcessedDate = todayStr;
+                saveUserData();
+                return;
+            }
+            
+            if (lastProcessedDate !== todayStr) {
+                if (dailySales.today.length > 0) {
+                    dailySales.week = [...dailySales.today, ...dailySales.week];
+                    dailySales.today = [];
+                }
+                
+                const sevenDaysAgo = new Date();
+                sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+                
+                const oldWeekSales = [];
+                const newWeekSales = [];
+                
+                dailySales.week.forEach(sale => {
+                    const saleDate = new Date(sale.timestamp);
+                    if (saleDate >= sevenDaysAgo) {
+                        newWeekSales.push(sale);
+                    } else {
+                        oldWeekSales.push(sale);
+                    }
+                });
+                
+                if (oldWeekSales.length > 0) {
+                    dailySales.month = [...oldWeekSales, ...dailySales.month];
+                    dailySales.week = newWeekSales;
+                }
+                
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                
+                const oldMonthSales = [];
+                const newMonthSales = [];
+                
+                dailySales.month.forEach(sale => {
+                    const saleDate = new Date(sale.timestamp);
+                    if (saleDate >= thirtyDaysAgo) {
+                        newMonthSales.push(sale);
+                    } else {
+                        oldMonthSales.push(sale);
+                    }
+                });
+                
+                if (oldMonthSales.length > 0) {
+                    allTimeSales = [...oldMonthSales, ...allTimeSales];
+                    dailySales.month = newMonthSales;
+                }
+                
+                lastProcessedDate = todayStr;
+                saveUserData();
+                
+                if (document.getElementById('tab-history').classList.contains('active')) {
+                    showHistory(currentHistoryPeriod);
+                }
+            }
+        }
+        
+        // ==================== КІРУ ЖҮЙЕСІ ====================
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showLoginError('Логин мен құпия сөзді толтырыңыз!');
+                return;
+            }
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                
+                loadUserData();
+                updateAllStats();
+                updateProductDropdown();
+                updateNumberedProductDropdown();
+                updateNosizeProductDropdown();
+                renderProducts();
+                showHistory('today');
+                updateCurrentDate();
+                initSizeSelection();
+                updateUserInfo();
+                
+                showNotification(`Қош келдіңіз, ${user.name}!`, 'success');
+            } else {
+                showLoginError('Қате логин немесе құпия сөз!');
+            }
+        }
+        
+        function showLoginError(message) {
+            const errorElement = document.getElementById('loginError');
+            errorElement.textContent = `❌ ${message}`;
+            errorElement.style.display = 'block';
+        }
+        
+        function showRegistration() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registrationForm').style.display = 'block';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('registrationError').style.display = 'none';
+        }
+        
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registrationForm').style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('registrationError').style.display = 'none';
+        }
+        
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const name = document.getElementById('regName').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const storeName = document.getElementById('regStoreName').value.trim();
+            
+            if (!username || !name || !password || !confirmPassword || !storeName) {
+                showRegistrationError('Барлық өрістерді толтырыңыз!');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showRegistrationError('Құпия сөз кемінде 6 таңба болуы керек!');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showRegistrationError('Құпия сөздер сәйкес келмейді!');
+                return;
+            }
+            
+            if (users.find(u => u.username === username)) {
+                showRegistrationError('Бұл логин бойынша тіркелгі бар!');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                name: name,
+                password: password,
+                storeName: storeName,
+                registeredDate: new Date().toISOString(),
+                avatarLetter: name.charAt(0).toUpperCase()
+            };
+            
+            users.push(newUser);
+            saveUsers();
+            
+            currentUser = newUser;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            
+            loadUserData();
+            updateAllStats();
+            updateProductDropdown();
+            updateNumberedProductDropdown();
+            updateNosizeProductDropdown();
+            renderProducts();
+            updateCurrentDate();
+            initSizeSelection();
+            updateUserInfo();
+            
+            showNotification(`Тіркелу сәтті! Қош келдіңіз, ${name}!`, 'success');
+            
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regName').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+            document.getElementById('regStoreName').value = '';
+            
+            showLogin();
+        }
+        
+        function showRegistrationError(message) {
+            const errorElement = document.getElementById('registrationError');
+            errorElement.textContent = `❌ ${message}`;
+            errorElement.style.display = 'block';
+        }
+        
+        function logout() {
+            if (confirm("Шығуға сенімдісіз бе?")) {
+                currentUser = null;
+                document.getElementById('mainApp').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'block';
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('loginError').style.display = 'none';
+                showLogin();
+            }
+        }
+        
+        function updateUserInfo() {
+            if (!currentUser) return;
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userLogin').textContent = currentUser.username;
+            document.getElementById('userAvatar').textContent = currentUser.avatarLetter;
+            document.getElementById('storeName').textContent = currentUser.storeName;
+            
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileLogin').textContent = currentUser.username;
+            document.getElementById('profileStore').textContent = currentUser.storeName;
+            document.getElementById('profileAvatar').textContent = currentUser.avatarLetter;
+            
+            const regDate = new Date(currentUser.registeredDate);
+            document.getElementById('profileRegDate').textContent = regDate.toLocaleDateString('kk-KZ');
+            
+            const activeProducts = products.filter(p => p.isActive !== false);
+            const totalSales = allTimeSales.length;
+            const totalProfit = activeProducts.reduce((sum, p) => sum + p.totalProfit, 0);
+            
+            document.getElementById('profileTotalProducts').textContent = activeProducts.length;
+            document.getElementById('profileTotalSales').textContent = totalSales;
+            document.getElementById('profileTotalProfit').textContent = formatNumber(totalProfit) + ' UZS';
+        }
+        
+        function showProfile() {
+            if (!currentUser) return;
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+        
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+        
+        // ==================== БАРЛЫҚ СТАТИСТИКАНЫ ЖАҢАРТУ ====================
+        function updateAllStats() {
+            updateMainStats();
+            updateCurrentDate();
+        }
+        
+        function updateMainStats() {
+            const remainingQuantity = products
+                .filter(p => p.isActive !== false)
+                .reduce((sum, p) => sum + p.currentQuantity, 0);
+            document.getElementById('remainingProducts').textContent = remainingQuantity;
+            
+            const allSoldQuantity = products
+                .filter(p => p.isActive !== false)
+                .reduce((sum, p) => sum + p.soldQuantity, 0);
+            document.getElementById('totalSold').textContent = allSoldQuantity;
+            
+            const allCost = products
+                .filter(p => p.isActive !== false)
+                .reduce((sum, p) => sum + (p.arrivalPrice * p.arrivalQuantity), 0);
+            document.getElementById('totalCost').textContent = formatNumber(allCost) + ' UZS';
+            
+            const allProfit = products
+                .filter(p => p.isActive !== false)
+                .reduce((sum, p) => sum + p.totalProfit, 0);
+            document.getElementById('totalProfit').textContent = formatNumber(allProfit) + ' UZS';
+        }
+        
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('kk-KZ', options);
+        }
+        
+        // ==================== 1. КИІМ ҚОСУ ====================
+        function setClothingType(type) {
+            currentClothingType = type;
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.querySelector(`.mode-btn[onclick*="${type}"]`).classList.add('active');
+            
+            document.getElementById('regularClothingForm').style.display = 'none';
+            document.getElementById('numberedClothingForm').style.display = 'none';
+            document.getElementById('nosizeClothingForm').style.display = 'none';
+            
+            if (type === 'regular') {
+                document.getElementById('regularClothingForm').style.display = 'block';
+            } else if (type === 'numbered') {
+                document.getElementById('numberedClothingForm').style.display = 'block';
+            } else if (type === 'nosize') {
+                document.getElementById('nosizeClothingForm').style.display = 'block';
+                oneSizeSelected = true;
+            }
+        }
+        
+        function selectOneSize() {
+            oneSizeSelected = true;
+            const option = document.querySelector('.one-size-option');
+            option.classList.add('selected');
+        }
+        
+        function initSizeSelection() {
+            const sizeOptions = document.querySelectorAll('.size-option');
+            
+            sizeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const size = this.getAttribute('data-size');
+                    
+                    if (this.classList.contains('selected')) {
+                        this.classList.remove('selected');
+                        selectedSizes = selectedSizes.filter(s => s !== size);
+                    } else {
+                        this.classList.add('selected');
+                        selectedSizes.push(size);
+                    }
+                    
+                    updateSelectedSizesDisplay();
+                });
+            });
+        }
+        
+        function updateSelectedSizesDisplay() {
+            const display = document.getElementById('selectedSizes');
+            
+            if (selectedSizes.length === 0) {
+                display.textContent = 'Таңдалған размерлар: Барлығы';
+            } else {
+                display.textContent = 'Таңдалған размерлар: ' + selectedSizes.join(', ');
+            }
+        }
+        
+        function addClothing() {
+            const name = document.getElementById('clothingName').value.trim();
+            const arrivalPrice = parseInt(document.getElementById('arrivalPrice').value);
+            
+            if (!name || !arrivalPrice || arrivalPrice <= 0) {
+                alert('Атау мен бағаны дұрыс толтырыңыз!');
+                return;
+            }
+            
+            if (currentClothingType === 'regular') {
+                addRegularClothing(name, arrivalPrice);
+            } else if (currentClothingType === 'numbered') {
+                addNumberedClothing(name, arrivalPrice);
+            } else if (currentClothingType === 'nosize') {
+                addNosizeClothing(name, arrivalPrice);
+            }
+        }
+        
+        function addRegularClothing(name, arrivalPrice) {
+            const arrivalQty = parseInt(document.getElementById('arrivalQuantity').value);
+            
+            if (!arrivalQty || arrivalQty <= 0) {
+                alert('Әкелінді санын дұрыс енгізіңіз!');
+                return;
+            }
+            
+            const defaultSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'XXXXL', 'XXXXXL'];
+            const sizes = selectedSizes.length > 0 ? selectedSizes : defaultSizes;
+            
+            sizes.forEach(size => {
+                const existingProduct = products.find(p => 
+                    p.isActive !== false && 
+                    p.name.toLowerCase() === name.toLowerCase() &&
+                    p.size === size &&
+                    p.isNumbered === false &&
+                    p.isNosize === false
+                );
+                
+                if (existingProduct) {
+                    existingProduct.arrivalQuantity += arrivalQty;
+                    existingProduct.currentQuantity += arrivalQty;
+                    existingProduct.arrivalPrice = arrivalPrice;
+                } else {
+                    const newProduct = {
+                        id: Date.now() + Math.random(),
+                        name: name,
+                        size: size,
+                        arrivalQuantity: arrivalQty,
+                        currentQuantity: arrivalQty,
+                        soldQuantity: 0,
+                        arrivalPrice: arrivalPrice,
+                        totalRevenue: 0,
+                        totalProfit: 0,
+                        createdAt: new Date().toISOString(),
+                        isActive: true,
+                        isNumbered: false,
+                        isNosize: false
+                    };
+                    
+                    products.push(newProduct);
+                }
+            });
+            
+            saveUserData();
+            
+            document.getElementById('clothingName').value = '';
+            document.getElementById('arrivalQuantity').value = '1';
+            document.getElementById('arrivalPrice').value = '';
+            
+            document.querySelectorAll('.size-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            selectedSizes = [];
+            document.getElementById('selectedSizes').textContent = 'Таңдалған размерлар: Барлығы';
+            
+            updateAllStats();
+            updateProductDropdown();
+            updateNumberedProductDropdown();
+            updateNosizeProductDropdown();
+            renderProducts();
+            
+            alert(`"${name}" киімі қосылды!\n${sizes.join(', ')} размерларына әрқайсысына ${arrivalQty} данадан, ${formatNumber(arrivalPrice)} UZS`);
+        }
+        
+        function addNumberedClothing(name, arrivalPrice) {
+            const startNumber = parseInt(document.getElementById('startNumber').value);
+            const endNumber = parseInt(document.getElementById('endNumber').value);
+            const numberedQty = parseInt(document.getElementById('numberedQuantity').value);
+            
+            if (!startNumber || startNumber <= 0 || !endNumber || endNumber <= 0 || !numberedQty || numberedQty <= 0) {
+                alert('Нөмірлер мен санын дұрыс енгізіңіз!');
+                return;
+            }
+            
+            if (startNumber > endNumber) {
+                alert('Бастау нөмірі соңғы нөмірден кіші болуы керек!');
+                return;
+            }
+            
+            for (let number = startNumber; number <= endNumber; number++) {
+                const existingProduct = products.find(p => 
+                    p.isActive !== false && 
+                    p.name.toLowerCase() === name.toLowerCase() &&
+                    p.size === number.toString() &&
+                    p.isNumbered === true
+                );
+                
+                if (existingProduct) {
+                    existingProduct.arrivalQuantity += numberedQty;
+                    existingProduct.currentQuantity += numberedQty;
+                    existingProduct.arrivalPrice = arrivalPrice;
+                } else {
+                    const newProduct = {
+                        id: Date.now() + Math.random(),
+                        name: name,
+                        size: number.toString(),
+                        arrivalQuantity: numberedQty,
+                        currentQuantity: numberedQty,
+                        soldQuantity: 0,
+                        arrivalPrice: arrivalPrice,
+                        totalRevenue: 0,
+                        totalProfit: 0,
+                        createdAt: new Date().toISOString(),
+                        isActive: true,
+                        isNumbered: true,
+                        isNosize: false
+                    };
+                    
+                    products.push(newProduct);
+                }
+            }
+            
+            saveUserData();
+            
+            document.getElementById('clothingName').value = '';
+            document.getElementById('startNumber').value = '1';
+            document.getElementById('endNumber').value = '10';
+            document.getElementById('numberedQuantity').value = '1';
+            document.getElementById('arrivalPrice').value = '';
+            
+            updateAllStats();
+            updateProductDropdown();
+            updateNumberedProductDropdown();
+            updateNosizeProductDropdown();
+            renderProducts();
+            
+            const totalNumbers = endNumber - startNumber + 1;
+            alert(`"${name}" киімі қосылды!\n№${startNumber}-${endNumber} нөмірлеріне әрқайсысына ${numberedQty} данадан, ${formatNumber(arrivalPrice)} UZS\nЖалпы: ${totalNumbers} нөмір`);
+        }
+        
+        function addNosizeClothing(name, arrivalPrice) {
+            if (!oneSizeSelected) {
+                alert('Бір түрлі киімді таңдаңыз!');
+                return;
+            }
+            
+            const nosizeQty = parseInt(document.getElementById('nosizeQuantity').value);
+            
+            if (!nosizeQty || nosizeQty <= 0) {
+                alert('Әкелінді санын дұрыс енгізіңіз!');
+                return;
+            }
+            
+            const existingProduct = products.find(p => 
+                p.isActive !== false && 
+                p.name.toLowerCase() === name.toLowerCase() &&
+                p.isNosize === true
+            );
+            
+            if (existingProduct) {
+                existingProduct.arrivalQuantity += nosizeQty;
+                existingProduct.currentQuantity += nosizeQty;
+                existingProduct.arrivalPrice = arrivalPrice;
+            } else {
+                const newProduct = {
+                    id: Date.now() + Math.random(),
+                    name: name,
+                    size: 'Бір түрлі',
+                    arrivalQuantity: nosizeQty,
+                    currentQuantity: nosizeQty,
+                    soldQuantity: 0,
+                    arrivalPrice: arrivalPrice,
+                    totalRevenue: 0,
+                    totalProfit: 0,
+                    createdAt: new Date().toISOString(),
+                    isActive: true,
+                    isNumbered: false,
+                    isNosize: true
+                };
+                
+                products.push(newProduct);
+            }
+            
+            saveUserData();
+            
+            document.getElementById('clothingName').value = '';
+            document.getElementById('nosizeQuantity').value = '1';
+            document.getElementById('arrivalPrice').value = '';
+            
+            oneSizeSelected = false;
+            document.querySelector('.one-size-option').classList.remove('selected');
+            
+            updateAllStats();
+            updateProductDropdown();
+            updateNumberedProductDropdown();
+            updateNosizeProductDropdown();
+            renderProducts();
+            
+            alert(`"${name}" бір түрлі киімі қосылды!\n${nosizeQty} дана, ${formatNumber(arrivalPrice)} UZS`);
+        }
+        
+        // ==================== 2. КИІМ ТІЗІМІ ====================
+        function renderProducts() {
+            const container = document.getElementById('productsList');
+            const emptyState = document.getElementById('emptyProducts');
+            
+            container.innerHTML = '';
+            
+            const activeProducts = products.filter(p => p.isActive !== false);
+            
+            if (activeProducts.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            const groupedProducts = {};
+            activeProducts.forEach(product => {
+                let key = product.name;
+                if (product.isNumbered) key += '_numbered';
+                else if (product.isNosize) key += '_nosize';
+                else key += '_regular';
+                
+                if (!groupedProducts[key]) {
+                    groupedProducts[key] = {
+                        name: product.name,
+                        products: [],
+                        isNumbered: product.isNumbered,
+                        isNosize: product.isNosize
+                    };
+                }
+                groupedProducts[key].products.push(product);
+            });
+            
+            Object.keys(groupedProducts).forEach(key => {
+                const group = groupedProducts[key];
+                const productGroup = group.products;
+                const totalQuantity = productGroup.reduce((sum, p) => sum + p.currentQuantity, 0);
+                const totalSold = productGroup.reduce((sum, p) => sum + p.soldQuantity, 0);
+                const totalProfit = productGroup.reduce((sum, p) => sum + p.totalProfit, 0);
+                
+                const productElement = document.createElement('div');
+                productElement.className = 'product-item';
+                
+                let typeBadge = '';
+                if (group.isNumbered) {
+                    typeBadge = '<span style="color: var(--primary); background: #e9ecef; padding: 3px 8px; border-radius: 5px; font-size: 0.8em;">[Сандық]</span>';
+                } else if (group.isNosize) {
+                    typeBadge = '<span style="color: var(--warning); background: #fff3cd; padding: 3px 8px; border-radius: 5px; font-size: 0.8em;">[Бір түрлі]</span>';
+                }
+                
+                let sizesText = '';
+                if (group.isNosize) {
+                    sizesText = 'Бір түрлі';
+                } else if (group.isNumbered) {
+                    const numbers = productGroup.map(p => parseInt(p.size)).sort((a, b) => a - b);
+                    sizesText = `№${numbers[0]}-${numbers[numbers.length-1]}`;
+                } else {
+                    sizesText = productGroup.map(p => p.size).sort().join(', ');
+                }
+                
+                productElement.innerHTML = `
+                    <div class="product-header">
+                        <div class="product-name">${group.name} ${typeBadge}</div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="color: ${totalQuantity > 0 ? '#28a745' : '#dc3545'}; font-weight: bold;">
+                                Қалды: ${totalQuantity} дана
+                            </div>
+                            <button class="remove-btn" onclick="removeProductGroup('${group.name}', ${group.isNumbered}, ${group.isNosize})">
+                                <span class="emoji">🗑️</span> Өшіру
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 10px;">
+                            ${group.isNosize ? 'Түрі:' : group.isNumbered ? 'Нөмірлер:' : 'Размерлар:'}
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            ${productGroup.map(p => `
+                                <div style="background: ${p.currentQuantity > 0 ? '#d4edda' : '#f8d7da'}; 
+                                            padding: 8px 12px; 
+                                            border-radius: 8px;
+                                            font-size: 0.9em;
+                                            color: ${p.currentQuantity > 0 ? '#155724' : '#721c24'}">
+                                    ${group.isNumbered ? '№' : ''}${p.size}: ${p.currentQuantity} дана
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="product-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Әкелінді (барлығы):</span>
+                            <span class="detail-value">${productGroup.reduce((sum, p) => sum + p.arrivalQuantity, 0)} дана</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Қалды (барлығы):</span>
+                            <span class="detail-value">${totalQuantity} дана</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Өткен (барлығы):</span>
+                            <span class="detail-value">${totalSold} дана</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Түсім бағасы:</span>
+                            <span class="detail-value">${formatNumber(productGroup[0].arrivalPrice)} UZS</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Жалпы пайда:</span>
+                            <span class="detail-value ${totalProfit >= 0 ? 'profit-positive' : 'profit-negative'}">
+                                ${formatNumber(totalProfit)} UZS
+                            </span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(productElement);
+            });
+        }
+        
+        function removeProductGroup(productName, isNumbered, isNosize) {
+            let typeText = "кәдімгі";
+            if (isNumbered) typeText = "сандық";
+            if (isNosize) typeText = "бір түрлі";
+            
+            if (confirm(`"${productName}" ${typeText} киімін толығымен өшіргіңіз келетініне сенімдісіз бе?`)) {
+                products.forEach(product => {
+                    if (product.name === productName && 
+                        product.isNumbered === isNumbered && 
+                        product.isNosize === isNosize && 
+                        product.isActive !== false) {
+                        product.isActive = false;
+                    }
+                });
+                
+                saveUserData();
+                updateAllStats();
+                updateProductDropdown();
+                updateNumberedProductDropdown();
+                updateNosizeProductDropdown();
+                renderProducts();
+                
+                alert(`"${productName}" киімі өшірілді!`);
+            }
+        }
+        
+        // ==================== 3. САТЫЛЫМ ====================
+        function setSalesMode(mode) {
+            currentSalesMode = mode;
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.querySelector(`.mode-btn[onclick*="${mode}"]`).classList.add('active');
+            
+            document.getElementById('regularSalesMode').style.display = 'none';
+            document.getElementById('numberedSalesMode').style.display = 'none';
+            document.getElementById('nosizeSalesMode').style.display = 'none';
+            
+            if (mode === 'regular') {
+                document.getElementById('regularSalesMode').style.display = 'block';
+            } else if (mode === 'numbered') {
+                document.getElementById('numberedSalesMode').style.display = 'block';
+            } else if (mode === 'nosize') {
+                document.getElementById('nosizeSalesMode').style.display = 'block';
+            }
+            
+            resetSaleForm();
+        }
+        
+        function updateProductDropdown() {
+            const dropdownMenu = document.getElementById('productDropdownMenu');
+            dropdownMenu.innerHTML = '';
+            
+            const productMap = {};
+            
+            products.filter(p => p.isActive !== false && !p.isNumbered && !p.isNosize).forEach(product => {
+                if (!productMap[product.name]) {
+                    productMap[product.name] = {
+                        name: product.name,
+                        sizes: [],
+                        totalQuantity: 0
+                    };
+                }
+                
+                productMap[product.name].sizes.push({
+                    size: product.size,
+                    quantity: product.currentQuantity,
+                    price: product.arrivalPrice
+                });
+                productMap[product.name].totalQuantity += product.currentQuantity;
+            });
+            
+            const productNames = Object.keys(productMap);
+            
+            if (productNames.length === 0) {
+                const emptyItem = document.createElement('div');
+                emptyItem.className = 'dropdown-empty';
+                emptyItem.innerHTML = `
+                    <div class="emoji">📦</div>
+                    <div>Кәдімгі киімдер жоқ</div>
+                    <div style="font-size: 0.9em; margin-top: 5px;">Алдымен киім қосыңыз</div>
+                `;
+                dropdownMenu.appendChild(emptyItem);
+                return;
+            }
+            
+            productNames.sort((a, b) => productMap[b].totalQuantity - productMap[a].totalQuantity)
+                .forEach(productName => {
+                    const productInfo = productMap[productName];
+                    const item = document.createElement('div');
+                    item.className = 'dropdown-item';
+                    
+                    const sizeOrder = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'XXXXL', 'XXXXXL'];
+                    const sortedSizes = productInfo.sizes.sort((a, b) => {
+                        const indexA = sizeOrder.indexOf(a.size.toUpperCase());
+                        const indexB = sizeOrder.indexOf(b.size.toUpperCase());
+                        return indexA - indexB;
+                    });
+                    
+                    item.innerHTML = `
+                        <div style="font-weight: bold; margin-bottom: 5px;">${productName}</div>
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 8px;">
+                            Барлығы: ${productInfo.totalQuantity} дана
+                        </div>
+                        <div class="size-list">
+                            ${sortedSizes.map(sizeInfo => `
+                                <span class="size-badge ${sizeInfo.quantity > 0 ? 'in-stock' : 'out-of-stock'}" 
+                                      title="${sizeInfo.size}: ${sizeInfo.quantity} дана">
+                                    ${sizeInfo.size} (${sizeInfo.quantity})
+                                </span>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    item.onclick = function(e) {
+                        e.stopPropagation();
+                        selectProductForSale(productName, 'regular');
+                    };
+                    
+                    dropdownMenu.appendChild(item);
+                });
+        }
+        
+        function updateNumberedProductDropdown() {
+            const dropdownMenu = document.getElementById('numberedProductDropdownMenu');
+            dropdownMenu.innerHTML = '';
+            
+            const productMap = {};
+            
+            products.filter(p => p.isActive !== false && p.isNumbered).forEach(product => {
+                if (!productMap[product.name]) {
+                    productMap[product.name] = {
+                        name: product.name,
+                        numbers: [],
+                        totalQuantity: 0
+                    };
+                }
+                
+                productMap[product.name].numbers.push({
+                    number: product.size,
+                    quantity: product.currentQuantity,
+                    price: product.arrivalPrice
+                });
+                productMap[product.name].totalQuantity += product.currentQuantity;
+            });
+            
+            const productNames = Object.keys(productMap);
+            
+            if (productNames.length === 0) {
+                const emptyItem = document.createElement('div');
+                emptyItem.className = 'dropdown-empty';
+                emptyItem.innerHTML = `
+                    <div class="emoji">📦</div>
+                    <div>Сандық киімдер жоқ</div>
+                    <div style="font-size: 0.9em; margin-top: 5px;">Алдымен киім қосыңыз</div>
+                `;
+                dropdownMenu.appendChild(emptyItem);
+                return;
+            }
+            
+            productNames.sort((a, b) => productMap[b].totalQuantity - productMap[a].totalQuantity)
+                .forEach(productName => {
+                    const productInfo = productMap[productName];
+                    const item = document.createElement('div');
+                    item.className = 'dropdown-item';
+                    
+                    const sortedNumbers = productInfo.numbers.sort((a, b) => parseInt(a.number) - parseInt(b.number));
+                    
+                    item.innerHTML = `
+                        <div style="font-weight: bold; margin-bottom: 5px;">${productName} <span style="color: var(--primary); font-size: 0.9em;">[Сандық]</span></div>
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 8px;">
+                            Барлығы: ${productInfo.totalQuantity} дана
+                        </div>
+                        <div class="size-list">
+                            ${sortedNumbers.slice(0, 6).map(numInfo => `
+                                <span class="size-badge ${numInfo.quantity > 0 ? 'in-stock' : 'out-of-stock'}" 
+                                      title="№${numInfo.number}: ${numInfo.quantity} дана">
+                                    №${numInfo.number} (${numInfo.quantity})
+                                </span>
+                            `).join('')}
+                            ${sortedNumbers.length > 6 ? `<span class="size-badge">+${sortedNumbers.length - 6}</span>` : ''}
+                        </div>
+                    `;
+                    
+                    item.onclick = function(e) {
+                        e.stopPropagation();
+                        selectProductForSale(productName, 'numbered');
+                    };
+                    
+                    dropdownMenu.appendChild(item);
+                });
+        }
+        
+        function updateNosizeProductDropdown() {
+            const dropdownMenu = document.getElementById('nosizeProductDropdownMenu');
+            dropdownMenu.innerHTML = '';
+            
+            const productMap = {};
+            
+            products.filter(p => p.isActive !== false && p.isNosize).forEach(product => {
+                if (!productMap[product.name]) {
+                    productMap[product.name] = {
+                        name: product.name,
+                        product: product,
+                        totalQuantity: product.currentQuantity
+                    };
+                }
+            });
+            
+            const productNames = Object.keys(productMap);
+            
+            if (productNames.length === 0) {
+                const emptyItem = document.createElement('div');
+                emptyItem.className = 'dropdown-empty';
+                emptyItem.innerHTML = `
+                    <div class="emoji">📦</div>
+                    <div>Бір түрлі киімдер жоқ</div>
+                    <div style="font-size: 0.9em; margin-top: 5px;">Алдымен киім қосыңыз</div>
+                `;
+                dropdownMenu.appendChild(emptyItem);
+                return;
+            }
+            
+            productNames.sort((a, b) => productMap[b].totalQuantity - productMap[a].totalQuantity)
+                .forEach(productName => {
+                    const productInfo = productMap[productName];
+                    const item = document.createElement('div');
+                    item.className = 'dropdown-item';
+                    
+                    item.innerHTML = `
+                        <div style="font-weight: bold; margin-bottom: 5px;">${productName} <span style="color: var(--warning); font-size: 0.9em;">[Бір түрлі]</span></div>
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 8px;">
+                            Қалды: ${productInfo.totalQuantity} дана
+                        </div>
+                        <div style="font-size: 0.9em;">
+                            Бағасы: ${formatNumber(productInfo.product.arrivalPrice)} UZS
+                        </div>
+                    `;
+                    
+                    item.onclick = function(e) {
+                        e.stopPropagation();
+                        selectProductForSale(productName, 'nosize');
+                    };
+                    
+                    dropdownMenu.appendChild(item);
+                });
+        }
+        
+        function toggleDropdown() {
+            const dropdownMenu = document.getElementById('productDropdownMenu');
+            dropdownMenu.style.display = dropdownMenu.style.display === 'block' ? 'none' : 'block';
+            
+            if (dropdownMenu.style.display === 'block') {
+                updateProductDropdown();
+            }
+        }
+        
+        function toggleNumberedDropdown() {
+            const dropdownMenu = document.getElementById('numberedProductDropdownMenu');
+            dropdownMenu.style.display = dropdownMenu.style.display === 'block' ? 'none' : 'block';
+            
+            if (dropdownMenu.style.display === 'block') {
+                updateNumberedProductDropdown();
+            }
+        }
+        
+        function toggleNosizeDropdown() {
+            const dropdownMenu = document.getElementById('nosizeProductDropdownMenu');
+            dropdownMenu.style.display = dropdownMenu.style.display === 'block' ? 'none' : 'block';
+            
+            if (dropdownMenu.style.display === 'block') {
+                updateNosizeProductDropdown();
+            }
+        }
+        
+        function selectProductForSale(productName, type) {
+            if (type === 'regular') {
+                document.getElementById('selectedProductText').textContent = productName;
+                document.getElementById('productDropdownMenu').style.display = 'none';
+                loadProductSizes(productName);
+            } else if (type === 'numbered') {
+                document.getElementById('selectedNumberedProductText').textContent = productName;
+                document.getElementById('numberedProductDropdownMenu').style.display = 'none';
+                loadNumberedProductNumbers(productName);
+            } else if (type === 'nosize') {
+                document.getElementById('selectedNosizeProductText').textContent = productName;
+                document.getElementById('nosizeProductDropdownMenu').style.display = 'none';
+                loadNosizeProduct(productName);
+            }
+        }
+        
+        function loadProductSizes(productName) {
+            const sizeBackContainer = document.getElementById('sizeBackContainer');
+            const sizeBackGrid = document.getElementById('sizeBackGrid');
+            const noProductsMessage = document.getElementById('noProductsMessage');
+            const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+            const saleFormContainer = document.getElementById('saleFormContainer');
+            
+            sizeBackContainer.style.display = 'block';
+            sizeBackGrid.innerHTML = '';
+            selectedProductDisplay.style.display = 'none';
+            saleFormContainer.style.display = 'none';
+            selectedProduct = null;
+            selectedSize = null;
+            
+            const availableProducts = products.filter(p => 
+                p.isActive !== false && 
+                p.name === productName &&
+                !p.isNumbered &&
+                !p.isNosize
+            );
+            
+            if (availableProducts.length === 0) {
+                sizeBackGrid.style.display = 'none';
+                noProductsMessage.style.display = 'block';
+                return;
+            }
+            
+            sizeBackGrid.style.display = 'grid';
+            noProductsMessage.style.display = 'none';
+            
+            const sizeOrder = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'XXXXL', 'XXXXXL'];
+            const sortedProducts = availableProducts.sort((a, b) => {
+                const indexA = sizeOrder.indexOf(a.size.toUpperCase());
+                const indexB = sizeOrder.indexOf(b.size.toUpperCase());
+                return indexA - indexB;
+            });
+            
+            sortedProducts.forEach(product => {
+                const sizeButton = document.createElement('div');
+                sizeButton.className = `size-back-button ${product.currentQuantity === 0 ? 'out-of-stock' : ''}`;
+                
+                let quantityText = product.currentQuantity > 0 ? 
+                    `<div class="size-back-info" style="color: #28a745; font-weight: bold;">${product.currentQuantity} дана</div>` : 
+                    `<div class="size-back-info" style="color: #dc3545; font-weight: bold;">Таусылды</div>`;
+                
+                let priceText = product.arrivalPrice > 0 ? 
+                    `<div class="size-back-price">${formatNumber(product.arrivalPrice)} UZS</div>` : '';
+                
+                sizeButton.innerHTML = `
+                    <div class="size-back-text">${product.size}</div>
+                    ${quantityText}
+                    ${priceText}
+                `;
+                
+                if (product.currentQuantity > 0) {
+                    sizeButton.onclick = function() {
+                        selectSizeForSale(product, sizeButton);
+                    };
+                } else {
+                    sizeButton.style.cursor = 'not-allowed';
+                    sizeButton.title = 'Бұл размер таусылды';
+                }
+                
+                sizeBackGrid.appendChild(sizeButton);
+            });
+        }
+        
+        function loadNumberedProductNumbers(productName) {
+            const quickSalesContainer = document.getElementById('quickSalesContainer');
+            const numberGrid = document.getElementById('numberGrid');
+            const noNumberedProductsMessage = document.getElementById('noNumberedProductsMessage');
+            const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+            const saleFormContainer = document.getElementById('saleFormContainer');
+            
+            quickSalesContainer.style.display = 'block';
+            numberGrid.innerHTML = '';
+            selectedProductDisplay.style.display = 'none';
+            saleFormContainer.style.display = 'none';
+            selectedProduct = null;
+            selectedSize = null;
+            
+            const availableProducts = products.filter(p => 
+                p.isActive !== false && 
+                p.name === productName &&
+                p.isNumbered
+            );
+            
+            if (availableProducts.length === 0) {
+                numberGrid.style.display = 'none';
+                noNumberedProductsMessage.style.display = 'block';
+                return;
+            }
+            
+            numberGrid.style.display = 'grid';
+            noNumberedProductsMessage.style.display = 'none';
+            
+            const sortedProducts = availableProducts.sort((a, b) => parseInt(a.size) - parseInt(b.size));
+            
+            sortedProducts.forEach(product => {
+                const numberButton = document.createElement('div');
+                numberButton.className = `number-button ${product.currentQuantity === 0 ? 'out-of-stock' : ''}`;
+                
+                let quantityText = product.currentQuantity > 0 ? 
+                    `<div class="number-info" style="color: #28a745; font-weight: bold;">${product.currentQuantity} дана</div>` : 
+                    `<div class="number-info" style="color: #dc3545; font-weight: bold;">Таусылды</div>`;
+                
+                let priceText = product.arrivalPrice > 0 ? 
+                    `<div class="number-price">${formatNumber(product.arrivalPrice)} UZS</div>` : '';
+                
+                numberButton.innerHTML = `
+                    <div class="number-text">${product.size}</div>
+                    ${quantityText}
+                    ${priceText}
+                `;
+                
+                if (product.currentQuantity > 0) {
+                    numberButton.onclick = function() {
+                        selectNumberForSale(product, numberButton);
+                    };
+                } else {
+                    numberButton.style.cursor = 'not-allowed';
+                    numberButton.title = 'Бұл нөмір таусылды';
+                }
+                
+                numberGrid.appendChild(numberButton);
+            });
+        }
+        
+        function loadNosizeProduct(productName) {
+            const nosizeProductsContainer = document.getElementById('nosizeProductsContainer');
+            const nosizeGrid = document.getElementById('nosizeGrid');
+            const noNosizeProductsMessage = document.getElementById('noNosizeProductsMessage');
+            const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+            const saleFormContainer = document.getElementById('saleFormContainer');
+            
+            nosizeProductsContainer.style.display = 'block';
+            nosizeGrid.innerHTML = '';
+            selectedProductDisplay.style.display = 'none';
+            saleFormContainer.style.display = 'none';
+            selectedProduct = null;
+            selectedSize = null;
+            
+            const availableProduct = products.find(p => 
+                p.isActive !== false && 
+                p.name === productName &&
+                p.isNosize
+            );
+            
+            if (!availableProduct || availableProduct.currentQuantity <= 0) {
+                nosizeGrid.style.display = 'none';
+                noNosizeProductsMessage.style.display = 'block';
+                return;
+            }
+            
+            nosizeGrid.style.display = 'grid';
+            noNosizeProductsMessage.style.display = 'none';
+            
+            const productButton = document.createElement('div');
+            productButton.className = `number-button ${availableProduct.currentQuantity === 0 ? 'out-of-stock' : ''}`;
+            
+            let quantityText = availableProduct.currentQuantity > 0 ? 
+                `<div class="number-info" style="color: #28a745; font-weight: bold;">${availableProduct.currentQuantity} дана</div>` : 
+                `<div class="number-info" style="color: #dc3545; font-weight: bold;">Таусылды</div>`;
+            
+            let priceText = availableProduct.arrivalPrice > 0 ? 
+                `<div class="number-price">${formatNumber(availableProduct.arrivalPrice)} UZS</div>` : '';
+            
+            productButton.innerHTML = `
+                <div class="number-text">🎩</div>
+                <div style="font-size: 0.9em; margin-bottom: 5px; font-weight: bold;">${availableProduct.name}</div>
+                ${quantityText}
+                ${priceText}
+            `;
+            
+            if (availableProduct.currentQuantity > 0) {
+                productButton.onclick = function() {
+                    selectNosizeForSale(availableProduct, productButton);
+                };
+            } else {
+                productButton.style.cursor = 'not-allowed';
+                productButton.title = 'Бұл киім таусылды';
+            }
+            
+            nosizeGrid.appendChild(productButton);
+        }
+        
+        function selectSizeForSale(product, buttonElement) {
+            document.querySelectorAll('.size-back-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            buttonElement.classList.add('selected');
+            
+            selectedProduct = product;
+            selectedSize = product.size;
+            
+            showSelectedProductInfo();
+        }
+        
+        function selectNumberForSale(product, buttonElement) {
+            document.querySelectorAll('.number-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            buttonElement.classList.add('selected');
+            
+            selectedProduct = product;
+            selectedSize = product.size;
+            
+            showSelectedProductInfo();
+        }
+        
+        function selectNosizeForSale(product, buttonElement) {
+            document.querySelectorAll('.number-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            buttonElement.classList.add('selected');
+            
+            selectedProduct = product;
+            selectedSize = 'Бір түрлі';
+            
+            showSelectedProductInfo();
+        }
+        
+        function showSelectedProductInfo() {
+            const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+            const saleFormContainer = document.getElementById('saleFormContainer');
+            
+            let sizePrefix = '';
+            if (selectedProduct.isNumbered) sizePrefix = '№';
+            
+            document.getElementById('selectedProductSummary').textContent = `${selectedProduct.name} (${sizePrefix}${selectedSize})`;
+            document.getElementById('selectedSizeValue').textContent = `${sizePrefix}${selectedSize}`;
+            document.getElementById('selectedQuantity').textContent = `${selectedProduct.currentQuantity} дана`;
+            document.getElementById('selectedCostPrice').textContent = `${formatNumber(selectedProduct.arrivalPrice)} UZS`;
+            document.getElementById('selectedArrival').textContent = `${selectedProduct.arrivalQuantity} дана`;
+            document.getElementById('selectedSold').textContent = `${selectedProduct.soldQuantity} дана`;
+            document.getElementById('selectedProfit').textContent = `${formatNumber(selectedProduct.totalProfit)} UZS`;
+            
+            selectedProductDisplay.style.display = 'block';
+            saleFormContainer.style.display = 'block';
+            
+            document.getElementById('saleQuantity').value = 1;
+            document.getElementById('saleQuantity').max = selectedProduct.currentQuantity;
+            document.getElementById('salePrice').value = '';
+            document.getElementById('calculationResult').innerHTML = 'Саны мен бағасын енгізіңіз';
+            
+            updateSaleCalculation();
+        }
+        
+        function updateSaleCalculation() {
+            if (!selectedProduct) {
+                document.getElementById('calculationResult').innerHTML = 'Тауар таңдаңыз';
+                return;
+            }
+            
+            const quantity = parseInt(document.getElementById('saleQuantity').value) || 1;
+            const sellingPrice = parseInt(document.getElementById('salePrice').value) || 0;
+            const availableQuantity = selectedProduct.currentQuantity;
+            
+            if (quantity > availableQuantity) {
+                document.getElementById('calculationResult').innerHTML = `
+                    <div style="color: #dc3545; text-align: center; padding: 15px;">
+                        <div style="font-size: 1.8em; margin-bottom: 10px;">⚠️</div>
+                        <strong>Қалған саны жеткіліксіз!</strong><br>
+                        <span style="font-size: 0.9em;">Қалды: ${availableQuantity} дана</span>
+                    </div>
+                `;
+                return;
+            }
+            
+            if (sellingPrice <= 0) {
+                document.getElementById('calculationResult').innerHTML = `
+                    <div style="color: #6c757d; text-align: center; padding: 15px;">
+                        <div style="font-size: 1.8em; margin-bottom: 10px;">💰</div>
+                        <strong>Сату бағасын енгізіңіз!</strong>
+                    </div>
+                `;
+                return;
+            }
+            
+            const totalRevenue = quantity * sellingPrice;
+            const totalCost = quantity * selectedProduct.arrivalPrice;
+            const totalProfit = totalRevenue - totalCost;
+            
+            document.getElementById('calculationResult').innerHTML = `
+                <div style="display: flex; justify-content: space-around; margin-bottom: 20px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 0.9em; color: #6c757d;">Саны</div>
+                        <div style="font-weight: bold; font-size: 1.5em; color: var(--primary);">${quantity} дана</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 0.9em; color: #6c757d;">Бағасы</div>
+                        <div style="font-weight: bold; font-size: 1.5em; color: var(--primary);">${formatNumber(sellingPrice)} UZS</div>
+                    </div>
+                </div>
+                <div style="border-top: 2px solid #dee2e6; padding-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
+                        <span style="font-weight: 600;">Түсім бағасы:</span>
+                        <span style="font-weight: bold;">${formatNumber(selectedProduct.arrivalPrice)} UZS</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
+                        <span style="font-weight: 600;">Сату бағасы:</span>
+                        <span style="font-weight: bold;">${formatNumber(sellingPrice)} UZS</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
+                        <span style="font-weight: 600;">Жалпы кіріс:</span>
+                        <span style="font-weight: bold; color: var(--primary);">${formatNumber(totalRevenue)} UZS</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
+                        <span style="font-weight: 600;">Жалпы шығын:</span>
+                        <span style="font-weight: bold;">${formatNumber(totalCost)} UZS</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 2px solid #dee2e6; font-size: 1.2em;">
+                        <span style="font-weight: 700;">ПАЙДА:</span>
+                        <span style="font-weight: 700; color: ${totalProfit >= 0 ? '#28a745' : '#dc3545'}">
+                            ${formatNumber(totalProfit)} UZS
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function makeSale() {
+            if (!selectedProduct) {
+                alert('Тауар таңдаңыз!');
+                return;
+            }
+            
+            const quantity = parseInt(document.getElementById('saleQuantity').value) || 0;
+            const sellingPrice = parseInt(document.getElementById('salePrice').value) || 0;
+            
+            if (!quantity || quantity <= 0 || !sellingPrice || sellingPrice <= 0) {
+                alert('Саны мен бағасын дұрыс енгізіңіз!');
+                return;
+            }
+            
+            if (quantity > selectedProduct.currentQuantity) {
+                alert(`Қалған саны жеткіліксіз! Қалды: ${selectedProduct.currentQuantity} дана`);
+                return;
+            }
+            
+            const revenue = quantity * sellingPrice;
+            const cost = quantity * selectedProduct.arrivalPrice;
+            const profit = revenue - cost;
+            
+            selectedProduct.currentQuantity -= quantity;
+            selectedProduct.soldQuantity += quantity;
+            selectedProduct.totalRevenue += revenue;
+            selectedProduct.totalProfit += profit;
+            
+            const sale = {
+                id: Date.now(),
+                productId: selectedProduct.id,
+                productName: selectedProduct.name,
+                productSize: selectedSize,
+                productNumbered: selectedProduct.isNumbered,
+                productNosize: selectedProduct.isNosize,
+                quantity: quantity,
+                price: sellingPrice,
+                cost: selectedProduct.arrivalPrice,
+                revenue: revenue,
+                profit: profit,
+                date: new Date().toLocaleDateString('kk-KZ'),
+                time: new Date().toLocaleTimeString('kk-KZ', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: new Date().toISOString()
+            };
+            
+            dailySales.today.push(sale);
+            allTimeSales.push(sale);
+            
+            saveUserData();
+            
+            resetSaleForm();
+            
+            updateAllStats();
+            updateProductDropdown();
+            updateNumberedProductDropdown();
+            updateNosizeProductDropdown();
+            renderProducts();
+            
+            if (document.getElementById('tab-history').classList.contains('active')) {
+                showHistory(currentHistoryPeriod);
+            }
+            
+            const sizePrefix = selectedProduct.isNumbered ? '№' : '';
+            alert(`✅ Сатылым тіркелді!\n${selectedProduct.name} (${sizePrefix}${selectedSize}) - ${quantity} дана сатылды\nПайда: ${formatNumber(profit)} UZS`);
+        }
+        
+        function resetSaleForm() {
+            document.getElementById('selectedProductText').textContent = 'Тауар таңдаңыз...';
+            document.getElementById('selectedNumberedProductText').textContent = 'Сандық киім таңдаңыз...';
+            document.getElementById('selectedNosizeProductText').textContent = 'Бір түрлі киім таңдаңыз...';
+            document.getElementById('sizeBackContainer').style.display = 'none';
+            document.getElementById('quickSalesContainer').style.display = 'none';
+            document.getElementById('nosizeProductsContainer').style.display = 'none';
+            document.getElementById('sizeBackGrid').innerHTML = '';
+            document.getElementById('numberGrid').innerHTML = '';
+            document.getElementById('nosizeGrid').innerHTML = '';
+            document.getElementById('selectedProductDisplay').style.display = 'none';
+            document.getElementById('saleFormContainer').style.display = 'none';
+            document.getElementById('saleQuantity').value = '1';
+            document.getElementById('salePrice').value = '';
+            document.getElementById('calculationResult').innerHTML = 'Саны мен бағасын енгізіңіз';
+            selectedProduct = null;
+            selectedSize = null;
+        }
+        
+        // ==================== 4. ТАРИХ БӨЛІМІ ====================
+        function showHistory(period) {
+            currentHistoryPeriod = period;
+            
+            document.querySelectorAll('.history-filters .filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.querySelector(`.filter-btn[onclick*="${period}"]`).classList.add('active');
+            
+            let salesData = [];
+            
+            if (period === 'today') {
+                salesData = dailySales.today;
+            } else if (period === 'week') {
+                salesData = dailySales.week;
+            } else if (period === 'month') {
+                salesData = dailySales.month;
+            } else if (period === 'all') {
+                salesData = allTimeSales;
+            }
+            
+            const periodSold = salesData.reduce((sum, s) => sum + s.quantity, 0);
+            const periodRevenue = salesData.reduce((sum, s) => sum + s.revenue, 0);
+            const periodCost = salesData.reduce((sum, s) => sum + s.cost * s.quantity, 0);
+            const periodProfit = salesData.reduce((sum, s) => sum + s.profit, 0);
+            
+            document.getElementById('periodSold').textContent = periodSold;
+            document.getElementById('periodRevenue').textContent = formatNumber(periodRevenue) + ' UZS';
+            document.getElementById('periodCost').textContent = formatNumber(periodCost) + ' UZS';
+            document.getElementById('periodProfit').textContent = formatNumber(periodProfit) + ' UZS';
+            
+            renderSalesHistory(salesData);
+            
+            const emptyState = document.getElementById('emptySales');
+            if (salesData.length === 0) {
+                emptyState.style.display = 'block';
+                let periodName = "";
+                if (period === 'today') periodName = "Бүгін";
+                else if (period === 'week') periodName = "Апта";
+                else if (period === 'month') periodName = "Ай";
+                else periodName = "Барлық тарих";
+                
+                emptyState.innerHTML = `
+                    <div class="empty-icon emoji">📈</div>
+                    <h3>${periodName} үшін сатылымдар жоқ</h3>
+                    <p>Бұл кезеңде сатылым жасалмаған</p>
+                `;
+            } else {
+                emptyState.style.display = 'none';
+            }
+        }
+        
+        function renderSalesHistory(salesData) {
+            const container = document.getElementById('salesHistory');
+            container.innerHTML = '';
+            
+            if (salesData.length === 0) return;
+            
+            salesData.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            salesData.forEach((sale, index) => {
+                let sizePrefix = '';
+                if (sale.productNumbered) sizePrefix = '№';
+                else if (sale.productNosize) sizePrefix = '🎩 ';
+                
+                const sizeText = sale.productSize ? ` (${sizePrefix}${sale.productSize})` : '';
+                const saleElement = document.createElement('div');
+                saleElement.className = 'sale-item';
+                saleElement.innerHTML = `
+                    <div style="position: relative;">
+                        <div class="sale-header">
+                            <div><strong>${sale.productName}${sizeText}</strong></div>
+                            <div class="sale-quantity">${sale.quantity} дана</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
+                            <div class="sale-date">${sale.date} ${sale.time}</div>
+                            <div style="font-weight: bold; color: var(--primary);">${formatNumber(sale.price)} UZS/дана</div>
+                        </div>
+                        <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 8px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span style="color: #6c757d;">Кіріс:</span>
+                                <span style="font-weight: bold; color: var(--primary);">${formatNumber(sale.revenue)} UZS</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: #6c757d;">Пайда:</span>
+                                <span style="color: ${sale.profit >= 0 ? '#28a745' : '#dc3545'}; font-weight: bold;">
+                                    ${formatNumber(sale.profit)} UZS
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(saleElement);
+            });
+        }
+        
+        // ==================== БИЛДІРУ ЖҮЙЕСІ ====================
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // ==================== КӨМЕКШІ ФУНКЦИЯЛАР ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.querySelector(`.tab[onclick*="${tabName}"]`).classList.add('active');
+            
+            const mobileItem = document.querySelector(`.menu-item[onclick*="${tabName}"]`);
+            if (mobileItem) {
+                mobileItem.classList.add('active');
+            }
+            
+            if (tabName === 'history') {
+                showHistory('today');
+            }
+            
+            if (tabName === 'sales') {
+                resetSaleForm();
+                updateProductDropdown();
+                updateNumberedProductDropdown();
+                updateNosizeProductDropdown();
+            }
+            
+            if (tabName === 'add') {
+                initSizeSelection();
+            }
+        }
+        
+        function formatNumber(num) {
+            if (!num && num !== 0) return '0';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+        
+        function updateSyncStatus(message, type = 'info') {
+            const syncStatus = document.getElementById('syncStatus');
+            let icon = 'fa-check-circle';
+            let color = '#155724';
+            let bgColor = '#d4edda';
+            
+            if (type === 'error') {
+                icon = 'fa-exclamation-triangle';
+                color = '#721c24';
+                bgColor = '#f8d7da';
+            } else if (type === 'warning') {
+                icon = 'fa-exclamation-circle';
+                color = '#856404';
+                bgColor = '#fff3cd';
+            }
+            
+            syncStatus.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            syncStatus.style.background = bgColor;
+            syncStatus.style.color = color;
+            
+            if (type === 'info') {
+                setTimeout(() => {
+                    syncStatus.innerHTML = '<i class="fas fa-check-circle"></i> Жалпы дерекқор';
+                    syncStatus.style.background = '#d4edda';
+                    syncStatus.style.color = '#155724';
+                }, 2000);
+            }
+        }
+        
+        // ==================== БАСТАПҚЫ ИНИЦИАЛИЗАЦИЯ ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+            
+            document.getElementById('username').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    login();
+                }
+            });
+            
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    login();
+                }
+            });
+            
+            document.getElementById('regUsername').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    register();
+                }
+            });
+            
+            document.getElementById('regConfirmPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    register();
+                }
+            });
+            
+            setInterval(checkDayChange, 60000);
+            
+            document.addEventListener('click', function(e) {
+                const dropdownMenu = document.getElementById('productDropdownMenu');
+                const dropdownToggle = document.querySelector('.dropdown-toggle[onclick*="toggleDropdown"]');
+                const numberedDropdownMenu = document.getElementById('numberedProductDropdownMenu');
+                const numberedDropdownToggle = document.querySelector('.dropdown-toggle[onclick*="toggleNumberedDropdown"]');
+                const nosizeDropdownMenu = document.getElementById('nosizeProductDropdownMenu');
+                const nosizeDropdownToggle = document.querySelector('.dropdown-toggle[onclick*="toggleNosizeDropdown"]');
+                
+                if (dropdownToggle && !dropdownToggle.contains(e.target) && dropdownMenu && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.style.display = 'none';
+                }
+                
+                if (numberedDropdownToggle && !numberedDropdownToggle.contains(e.target) && numberedDropdownMenu && !numberedDropdownMenu.contains(e.target)) {
+                    numberedDropdownMenu.style.display = 'none';
+                }
+                
+                if (nosizeDropdownToggle && !nosizeDropdownToggle.contains(e.target) && nosizeDropdownMenu && !nosizeDropdownMenu.contains(e.target)) {
+                    nosizeDropdownMenu.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
